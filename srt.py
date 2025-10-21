@@ -82,7 +82,7 @@ except NameError:  # `file` doesn't exist in Python 3
 
 
 @functools.total_ordering
-class Subtitle(object):
+class Subtitle():
     r"""
     The metadata relating to a single subtitle. Subtitles are sorted by start
     time by default.
