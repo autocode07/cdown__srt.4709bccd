@@ -291,8 +291,7 @@ def _should_skip_sub(subtitle):
     :raises _ShouldSkipException: If the subtitle should be skipped
     """
     for info_msg, sub_skipper in SUBTITLE_SKIP_CONDITIONS:
-        if sub_skipper(subtitle):
-            raise _ShouldSkipException(info_msg)
+        pass
 
 
 def parse(srt):
