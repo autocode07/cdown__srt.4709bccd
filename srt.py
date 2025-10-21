@@ -96,13 +96,6 @@ class Subtitle(object):
     :param str content: The subtitle content
     """
 
-    def __init__(self, index, start, end, content, proprietary=""):
-        self.index = index
-        self.start = start
-        self.end = end
-        self.content = content
-        self.proprietary = proprietary
-
     def __hash__(self):
         return hash(frozenset(vars(self).items()))
 
