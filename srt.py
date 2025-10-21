@@ -370,16 +370,11 @@ def _raise_if_not_contiguous(srt, expected_start, actual_start):
     :raises SRTParseError: If the matches are not contiguous
     """
     if expected_start != actual_start:
-        unmatched_content = srt[expected_start:actual_start]
-
-        if expected_start == 0 and (
-            unmatched_content.isspace() or unmatched_content == "\ufeff"
-        ):
-            # #50: Leading whitespace has nowhere to be captured like in an
-            # intermediate subtitle
-            return
-
-        raise SRTParseError(expected_start, actual_start, unmatched_content)
+        raise SRTParseError(
+            f"Expected contiguous data at position {expected_start}, "
+            f"but found data at position {actual_start}. "
+            f"Non-contiguous data suggests malformed SRT file."
+        )
 
 
 def compose(subtitles, reindex=True, start_index=1, strict=True, eol=None):
