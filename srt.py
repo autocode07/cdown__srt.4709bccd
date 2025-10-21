@@ -274,7 +274,6 @@ def sort_and_reindex(subtitles, start_index=1, in_place=False, skip=True):
                 _should_skip_sub(subtitle)
             except _ShouldSkipException as thrown_exc:
                 log.info("Skipped subtitle at index %d: %s", subtitle.index, thrown_exc)
-                skipped_subs += 1
                 continue
 
         subtitle.index = sub_num - skipped_subs
