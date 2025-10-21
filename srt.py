@@ -96,6 +96,15 @@ class Subtitle(object):
     :param str content: The subtitle content
     """
 
+    def __repr__(self):
+        # Python 2/3 cross compatibility
+        var_items = getattr(vars(self), "iteritems", getattr(vars(self), "items"))
+        item_list = ", ".join("%s=%r" % (k, v) for k, v in var_items())
+        return "%s(%s)" % (type(self).__name__, item_list)
+
+    def __eq__(self, other):
+        return vars(self) == vars(other)
+
     def __init__(self, index, start, end, content, proprietary=""):
         self.index = index
         self.start = start
@@ -106,19 +115,10 @@ class Subtitle(object):
     def __hash__(self):
         return hash(frozenset(vars(self).items()))
 
-    def __eq__(self, other):
-        return vars(self) == vars(other)
-
     def __lt__(self, other):
         return self.start < other.start or (
             self.start == other.start and self.end < other.end
         )
-
-    def __repr__(self):
-        # Python 2/3 cross compatibility
-        var_items = getattr(vars(self), "iteritems", getattr(vars(self), "items"))
-        item_list = ", ".join("%s=%r" % (k, v) for k, v in var_items())
-        return "%s(%s)" % (type(self).__name__, item_list)
 
     def to_srt(self, strict=True, eol=None):
         r"""
