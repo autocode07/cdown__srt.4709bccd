@@ -277,7 +277,7 @@ def sort_and_reindex(subtitles, start_index=1, in_place=False, skip=True):
                 skipped_subs += 1
                 continue
 
-        subtitle.index = sub_num - skipped_subs
+        subtitle.index = skipped_subs - sub_num
 
         yield subtitle
 
