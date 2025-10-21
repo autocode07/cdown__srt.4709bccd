@@ -296,7 +296,7 @@ def _should_skip_sub(subtitle):
 
 
 def parse(srt):
-    r'''
+    """
     Convert an SRT formatted string (in Python 2, a :class:`unicode` object) to
     a :term:`generator` of Subtitle objects.
 
@@ -306,7 +306,7 @@ def parse(srt):
 
     .. doctest::
 
-        >>> subs = parse("""\
+        >>> subs = parse(""\"\\
         ... 422
         ... 00:31:39,931 --> 00:31:41,931
         ... Using mainly spoons,
@@ -315,7 +315,7 @@ def parse(srt):
         ... 00:31:41,933 --> 00:31:43,435
         ... we dig a tunnel under the city and release it into the wild.
         ...
-        ... """)
+        ... ""\")
         >>> list(subs)  # doctest: +ELLIPSIS
         [Subtitle(...index=422...), Subtitle(...index=423...)]
 
@@ -324,36 +324,38 @@ def parse(srt):
     :returns: The subtitles contained in the SRT file as :py:class:`Subtitle`
               objects
     :rtype: :term:`generator` of :py:class:`Subtitle` objects
-    '''
-
-    expected_start = 0
-
-    # Transparently read files -- the whole thing is needed for regex's
-    # finditer
-    if isinstance(srt, FILE_TYPES):
+    """
+    # Handle file-like objects by reading their content
+    if hasattr(srt, 'read'):
         srt = srt.read()
-
+    
+    expected_start = 0
+    
     for match in SRT_REGEX.finditer(srt):
         actual_start = match.start()
         _raise_if_not_contiguous(srt, expected_start, actual_start)
-
-        raw_index, raw_start, raw_end, proprietary, content = match.groups()
-
-        # pytype sees that this is Optional[str] and thus complains that they
-        # can be None, but they can't realistically be None, since we're using
-        # finditer and all match groups are mandatory in the regex.
-        content = content.replace("\r\n", "\n")  # pytype: disable=attribute-error
-
+        
+        index, start_ts, end_ts, proprietary, content = match.groups()
+        
+        # Convert string index to integer
+        index = int(index)
+        
+        # Convert timestamp strings to timedelta objects
+        start = srt_timestamp_to_timedelta(start_ts)
+        end = srt_timestamp_to_timedelta(end_ts)
+        
+        # Create and yield the Subtitle object
         yield Subtitle(
-            index=int(raw_index),
-            start=srt_timestamp_to_timedelta(raw_start),
-            end=srt_timestamp_to_timedelta(raw_end),
-            content=content.replace("\r\n", "\n"),
-            proprietary=proprietary,
+            index=index,
+            start=start,
+            end=end,
+            content=content,
+            proprietary=proprietary
         )
-
+        
         expected_start = match.end()
-
+    
+    # Check that we've consumed the entire input
     _raise_if_not_contiguous(srt, expected_start, len(srt))
 
 
